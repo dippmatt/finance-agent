@@ -1,0 +1,139 @@
+# Main Configuration for Finance Agent
+app:
+  name: "Finance Agent"
+  version: "0.1.0"
+  environment: "development"
+  debug: true
+
+# Database Configuration
+database:
+  vector_db:
+    provider: "chromadb"  # chromadb, pinecone, faiss
+    persist_directory: "./data/vector_db"
+    collection_name: "financial_intelligence"
+    embedding_model: "sentence-transformers/all-MiniLM-L6-v2"
+    
+  relational_db:
+    url: "sqlite:///./data/finance_agent.db"
+    echo: false
+
+# Data Sources Configuration
+data_sources:
+  financial:
+    providers:
+      - yfinance
+      - alpha_vantage
+    update_frequency: "1h"
+    symbols:
+      - "SPY"  # S&P 500 ETF
+      - "QQQ"  # NASDAQ ETF
+      - "VTI"  # Total Stock Market ETF
+      - "AAPL"
+      - "GOOGL"
+      - "MSFT"
+      - "TSLA"
+      - "NVDA"
+    
+  web_intelligence:
+    sources:
+      news:
+        - url: "https://feeds.finance.yahoo.com/rss/2.0/headline"
+          category: "general_news"
+          trustworthiness: 0.7
+        - url: "https://feeds.bloomberg.com/markets/news.rss"
+          category: "market_news"
+          trustworthiness: 0.9
+        - url: "https://www.reuters.com/business/finance"
+          category: "financial_news"
+          trustworthiness: 0.85
+      
+      expert_opinions:
+        substack:
+          - "https://stratechery.com/feed/"
+          - "https://zeihan.com/feed/"
+        
+      social_sentiment:
+        reddit:
+          - "r/investing"
+          - "r/SecurityAnalysis"
+          - "r/ValueInvesting"
+        
+    scraping:
+      delay_range: [1, 3]  # seconds
+      user_agent: "Mozilla/5.0 (compatible; FinanceAgent/1.0)"
+      max_retries: 3
+      timeout: 30
+
+# ML Models Configuration
+models:
+  embedding:
+    model_name: "sentence-transformers/all-MiniLM-L6-v2"
+    device: "auto"  # auto, cpu, cuda
+    
+  financial_predictor:
+    architecture: "transformer"  # transformer, lstm, gru
+    hidden_size: 512
+    num_layers: 6
+    dropout: 0.1
+    learning_rate: 0.001
+    batch_size: 32
+    max_epochs: 100
+    
+  trustworthiness_scorer:
+    features:
+      - "source_domain"
+      - "author_reputation"
+      - "publication_age"
+      - "fact_check_score"
+      - "citation_count"
+    model_type: "gradient_boosting"
+    
+  recommendation_engine:
+    algorithm: "collaborative_filtering"  # collaborative_filtering, content_based, hybrid
+    similarity_threshold: 0.7
+    top_k: 10
+
+# API Configuration
+api:
+  host: "0.0.0.0"
+  port: 8000
+  workers: 4
+  reload: true
+  cors_origins:
+    - "http://localhost:3000"
+    - "http://localhost:8080"
+
+# Logging Configuration
+logging:
+  level: "INFO"
+  format: "{time:YYYY-MM-DD HH:mm:ss} | {level} | {name}:{function}:{line} | {message}"
+  file: "./logs/finance_agent.log"
+  rotation: "1 day"
+  retention: "30 days"
+
+# Monitoring Configuration
+monitoring:
+  mlflow:
+    tracking_uri: "./mlruns"
+    experiment_name: "finance_agent"
+    
+  metrics:
+    prediction_accuracy_threshold: 0.75
+    recommendation_precision_threshold: 0.6
+    data_freshness_threshold: "2h"
+
+# Training Configuration
+training:
+  historical_data:
+    start_date: "2020-01-01"
+    end_date: "2024-01-01"
+    validation_split: 0.2
+    
+  web_data:
+    lookback_days: 730  # 2 years
+    min_articles_per_day: 5
+    
+  pipeline:
+    batch_size: 1000
+    parallel_workers: 4
+    checkpoint_frequency: 100

@@ -1,0 +1,4 @@
+venv/
+logs/
+mlruns/
+__pycache__
